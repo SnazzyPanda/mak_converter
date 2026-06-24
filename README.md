@@ -88,6 +88,26 @@ Exit code is `0` on full success, `1` if any file failed. Errors are printed to 
 | `.heic`, `.heif` | `.jpg` (JPEG) or `.png` |
 | `.mov`, `.hevc` | `.mp4` (H.264 or H.265) |
 
+## Building a standalone exe
+
+`build.ps1` produces a single `dist\mak_converter.exe` that requires no Python installation.
+
+**Prerequisites:** complete the [Installation](#installation) steps first, then install PyInstaller into the same venv:
+
+```powershell
+pip install pyinstaller
+```
+
+**Build:**
+
+```powershell
+.\build.ps1
+```
+
+Output is `dist\mak_converter.exe` (~63 MB). It bundles the GUI, libheif, and ffmpeg — nothing else needs to be installed on the target machine.
+
+> The build must run on Windows x64; the exe targets Windows 10/11 x64.
+
 ## Running Tests
 
 Install the dev dependencies and run pytest:

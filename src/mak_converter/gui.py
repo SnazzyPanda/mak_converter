@@ -117,8 +117,11 @@ class ConverterApp(TkinterDnD.Tk):
         self._file_listbox.pack(side="left", fill="x", expand=True)
         list_scroll.pack(side="left", fill="y")
 
-        tk.Button(list_inner, text="Clear", command=self._clear_files).pack(
+        tk.Button(list_inner, text="Remove", command=self._remove_selected).pack(
             side="left", padx=(6, 0), anchor="n"
+        )
+        tk.Button(list_inner, text="Clear", command=self._clear_files).pack(
+            side="left", padx=(4, 0), anchor="n"
         )
 
         # Options
@@ -168,19 +171,38 @@ class ConverterApp(TkinterDnD.Tk):
         self._tree = ttk.Treeview(results_frame, columns=cols, show="headings", height=8)
         self._tree.heading("file", text="File")
         self._tree.heading("status", text="Status")
-        self._tree.column("file", stretch=True, minwidth=180)
-        self._tree.column("status", width=160, stretch=False)
+        self._tree.column("file", stretch=True, minwidth=140)
+        self._tree.column("status", width=220, minwidth=80, stretch=True)
 
         tree_scroll = tk.Scrollbar(results_frame, orient="vertical", command=self._tree.yview)
         self._tree.configure(yscrollcommand=tree_scroll.set)
         self._tree.pack(side="left", fill="both", expand=True)
         tree_scroll.pack(side="right", fill="y")
 
+        self._tree_menu = tk.Menu(self, tearoff=0)
+        self._tree_menu.add_command(label="Copy status", command=self._copy_status)
+        self._tree.bind("<Button-3>", self._show_tree_menu)
+        self._tree.bind("<Control-c>", lambda _e: self._copy_status())
+
         self._tree.tag_configure("done", foreground="#1a7a1a")
         self._tree.tag_configure("error", foreground="#c0392b")
         self._tree.tag_configure("converting", foreground="#2471a3")
 
     # ── Event handlers ────────────────────────────────────────────────────
+
+    def _show_tree_menu(self, event: tk.Event) -> None:
+        iid = self._tree.identify_row(event.y)
+        if iid:
+            self._tree.selection_set(iid)
+            self._tree_menu.tk_popup(event.x_root, event.y_root)
+
+    def _copy_status(self) -> None:
+        selected = self._tree.selection()
+        if not selected:
+            return
+        lines = [self._tree.set(iid, "status") for iid in selected]
+        self.clipboard_clear()
+        self.clipboard_append("\n".join(lines))
 
     def _on_drop(self, event: tk.Event) -> None:
         self._add_files(_collect_files(_parse_drop_data(event.data)))
@@ -205,6 +227,11 @@ class ConverterApp(TkinterDnD.Tk):
             if f not in self._queued:
                 self._queued.append(f)
                 self._file_listbox.insert("end", f.name)
+
+    def _remove_selected(self) -> None:
+        for idx in reversed(self._file_listbox.curselection()):
+            self._queued.pop(idx)
+            self._file_listbox.delete(idx)
 
     def _clear_files(self) -> None:
         self._queued.clear()
