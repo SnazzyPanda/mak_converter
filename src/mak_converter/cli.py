@@ -10,7 +10,8 @@ _IMAGE_EXTENSIONS = {".heic", ".heif"}
 
 
 @click.command()
-@click.argument("sources", nargs=-1, required=True, metavar="SOURCE...")
+@click.argument("sources", nargs=-1, required=False, metavar="SOURCE...")
+@click.option("--gui", is_flag=True, help="Open the graphical user interface.")
 @click.option("-o", "--output", default=None, help="Destination directory (default: same as source).")
 @click.option(
     "-f", "--format", "fmt",
@@ -26,12 +27,20 @@ _IMAGE_EXTENSIONS = {".heic", ".heif"}
     show_default=True,
     help="Video codec for HEVC/MOV files.",
 )
-def main(sources: tuple[str, ...], output: str | None, fmt: str, codec: str) -> None:
+def main(sources: tuple[str, ...], output: str | None, fmt: str, codec: str, gui: bool) -> None:
     """Convert HEIC images and HEVC videos.
 
     SOURCE can be a .heic/.heif image, a .mov/.hevc video, or a directory.
     Mixed directories are processed in one pass.
     """
+    if gui:
+        from mak_converter.gui import run_gui
+        run_gui()
+        return
+
+    if not sources:
+        raise click.UsageError("Missing argument 'SOURCE...'.")
+
     errors = 0
 
     for source_str in sources:

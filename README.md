@@ -19,6 +19,24 @@ The `mak-convert` command is then available in your activated environment.
 
 On first use, `static-ffmpeg` will download an ffmpeg binary (~70 MB) and cache it in your home directory. Subsequent runs use the cache.
 
+## GUI
+
+A drag-and-drop graphical interface is included. Launch it with either:
+
+```powershell
+mak-convert-gui
+```
+
+or:
+
+```powershell
+mak-convert --gui
+```
+
+The window lets you drop files or folders onto the drop zone (or click to browse), choose an output format and video codec, pick a destination folder, and watch per-file progress as conversion runs. Clicking **Convert** while a batch is running cancels after the current file finishes.
+
+Accepted input: `.heic`, `.heif`, `.mov`, `.hevc`. Output goes to `./converted` by default; change it with the Browse button.
+
 ## Usage
 
 ```

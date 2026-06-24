@@ -12,10 +12,12 @@ dependencies = [
     "click>=8.0",
     "ffmpeg-python>=0.2",
     "static-ffmpeg>=2.1",
+    "tkinterdnd2>=0.3",
 ]
 
 [project.scripts]
 mak-convert = "mak_converter.cli:main"
+mak-convert-gui = "mak_converter.gui:run_gui"
 
 [project.optional-dependencies]
 dev = [
